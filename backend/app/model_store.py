@@ -17,6 +17,12 @@ from .config import (
 )
 
 
+def normalize_download_url(url: str) -> str:
+    if "huggingface.co" in url and "/blob/" in url:
+        return url.replace("/blob/", "/resolve/")
+    return url
+
+
 def download_if_needed(url: str | None, destination: Path) -> None:
     if not url:
         return
@@ -24,7 +30,7 @@ def download_if_needed(url: str | None, destination: Path) -> None:
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = destination.with_suffix(destination.suffix + ".download")
-    urlretrieve(url, tmp_path)
+    urlretrieve(normalize_download_url(url), tmp_path)
     tmp_path.replace(destination)
 
 

@@ -5,7 +5,6 @@ services:
     plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: python -m app.model_store
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
@@ -14,7 +13,7 @@ services:
       - key: GATE_MODEL_DATA_URL
         sync: false
       - key: DETECT_MODEL_URL
-        sync: false
+        value: https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/model_detect_plant_leaf.onnx
       - key: DISEASE_MODEL_URL
         sync: false
       - key: DISEASE_MODEL_DATA_URL

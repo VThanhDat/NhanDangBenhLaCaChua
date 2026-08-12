@@ -31,6 +31,18 @@ https://huggingface.co/<user>/<repo>/resolve/main/resnet50_tomato_leaf_gate.onnx
 https://huggingface.co/<user>/<repo>/resolve/main/resnet50_tomato_leaf_gate.onnx.data
 ```
 
+Khong dung link `blob/main` trong Render env. Neu Hugging Face hien link nhu:
+
+```text
+https://huggingface.co/nonametd/disease_leaf_tomato/blob/main/model_detect_plant_leaf.onnx
+```
+
+thi doi thanh link tai truc tiep:
+
+```text
+https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/model_detect_plant_leaf.onnx
+```
+
 Hai model ResNet cua ban can ca file `.onnx` va `.onnx.data`:
 
 ```text
