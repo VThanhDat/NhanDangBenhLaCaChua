@@ -13,7 +13,7 @@ services:
       - key: GATE_MODEL_DATA_URL
         sync: false
       - key: DETECT_MODEL_URL
-        value: https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/model_detect_plant_leaf.onnx
+        sync: false
       - key: DISEASE_MODEL_URL
         sync: false
       - key: DISEASE_MODEL_DATA_URL
