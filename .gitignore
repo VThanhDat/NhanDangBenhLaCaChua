@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+pipeline_outputs/
+.streamlit/
+node_modules/
+dist/
