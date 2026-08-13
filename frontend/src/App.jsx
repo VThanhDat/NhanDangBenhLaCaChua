@@ -3,7 +3,7 @@ import { Activity, ImageUp, Leaf, Loader2, Search } from "lucide-react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
-const API_URL = (import.meta.env.VITE_BACKEND_URL || "http://localhost:8000").replace(/\/$/, "");
+const API_URL = (import.meta.env.VITE_BACKEND_URL || "http://localhost:8010").replace(/\/$/, "");
 
 function formatLabel(value) {
   if (!value) return "Unknown";
@@ -31,6 +31,7 @@ function App() {
   });
 
   const imageUrl = useMemo(() => preview, [preview]);
+  const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
 
   function updateSetting(key, value) {
     setSettings((current) => ({ ...current, [key]: value }));
@@ -110,7 +111,23 @@ function App() {
         </aside>
 
         <section className="viewer">
-          {imageUrl ? <img src={imageUrl} alt="Uploaded preview" /> : <div className="empty"><Leaf size={38} />Upload an image to begin</div>}
+          {imageUrl ? (
+            <div className="image-frame">
+              <img
+                src={imageUrl}
+                alt="Uploaded preview"
+                onLoad={(event) => {
+                  setImageSize({
+                    width: event.currentTarget.naturalWidth,
+                    height: event.currentTarget.naturalHeight,
+                  });
+                }}
+              />
+              <BBoxOverlay detections={result?.detections || []} imageSize={imageSize} />
+            </div>
+          ) : (
+            <div className="empty"><Leaf size={38} />Upload an image to begin</div>
+          )}
         </section>
 
         <section className="result">
@@ -156,6 +173,34 @@ function Metric({ label, value }) {
       <span>{label}</span>
       <strong>{value}</strong>
     </div>
+  );
+}
+
+function BBoxOverlay({ detections, imageSize }) {
+  if (!detections.length || !imageSize.width || !imageSize.height) {
+    return null;
+  }
+
+  return (
+    <svg className="bbox-layer" viewBox={`0 0 ${imageSize.width} ${imageSize.height}`} preserveAspectRatio="xMidYMid meet">
+      {detections.map((detection, index) => {
+        const [x1, y1, x2, y2] = detection.box_xyxy || [];
+        if ([x1, y1, x2, y2].some((value) => typeof value !== "number")) {
+          return null;
+        }
+        const width = Math.max(0, x2 - x1);
+        const height = Math.max(0, y2 - y1);
+        const labelY = Math.max(18, y1 - 8);
+        const label = `Leaf ${detection.rank || index + 1} ${pct(detection.detect_confidence)}`;
+        return (
+          <g key={`${detection.rank || index}-${x1}-${y1}`}>
+            <rect className="bbox-rect" x={x1} y={y1} width={width} height={height} />
+            <rect className="bbox-label-bg" x={x1} y={labelY - 18} width={Math.max(104, label.length * 8)} height="22" rx="4" />
+            <text className="bbox-label" x={x1 + 6} y={labelY - 3}>{label}</text>
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 

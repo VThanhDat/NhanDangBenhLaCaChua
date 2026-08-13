@@ -1,97 +1,94 @@
-# Huong Dan Chay Project NhanDangBenhLaCaChua
+# Huong Dan Chay NhanDangBenhLaCaChua
 
-Project nay gom 2 phan:
+Project hien tai chi can 2 folder chinh:
 
 ```text
 backend/   FastAPI + ONNX Runtime
 frontend/  ReactJS + Vite
 ```
 
-Model khong can dat trong GitHub neu ban da upload len Hugging Face. Backend se tai model tu URL trong environment variables.
+Model se lay tu Hugging Face thong qua environment variables. Cac file model local `.onnx`, `.onnx.data`, `.pth`, `.pt` da duoc dua vao `.gitignore` de khong day len GitHub.
 
-## 1. Cac Model Can Co
+## 1. Chuan Bi Model URL
 
-Can 5 file model:
+Can 5 URL model:
 
-```text
-resnet50_tomato_leaf_gate.onnx
-resnet50_tomato_leaf_gate.onnx.data
-model_detect_plant_leaf.onnx
-resnet50_tomato.onnx
-resnet50_tomato.onnx.data
+```ini
+GATE_MODEL_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato_leaf_gate.onnx
+GATE_MODEL_DATA_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato_leaf_gate.onnx.data
+DETECT_MODEL_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/model_detect_plant_leaf.onnx
+DISEASE_MODEL_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato.onnx
+DISEASE_MODEL_DATA_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato.onnx.data
 ```
 
-Neu de tren Hugging Face, link phai dung dang `resolve/main`, vi du:
+Luu y: dung `resolve/main`, khong dung `blob/main`.
 
-```text
-https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato.onnx
-```
+## 2. Chay Backend Local Bang Venv
 
-Khong dung link `blob/main`.
-
-## 2. Chay Backend Local
-
-Mo terminal tai thu muc goc project:
+Mo PowerShell tai folder goc:
 
 ```powershell
 cd E:\NhanDangBenhLaCaChua
 ```
 
-Chuyen vao backend:
+Tao venv rieng cho backend:
 
 ```powershell
 cd backend
+python -m venv .venv
 ```
 
-Cai thu vien:
+Kich hoat venv:
 
 ```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Neu PowerShell chan script, chay lenh nay mot lan:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+Cai thu vien backend:
+
+```powershell
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Neu model dang nam local trong cac folder:
-
-```text
-model_classify_leaf_domain/
-model_detect_leaf_tomato/
-model_classify_disease_tomato/
-```
-
-thi co the chay ngay:
+Tao file `.env` trong folder `backend/`:
 
 ```powershell
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+Copy-Item .env.example .env
+```
+
+Mo file `backend\.env` va sua 5 URL model neu can. Sau do chay backend:
+
+```powershell
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8010
 ```
 
 Kiem tra backend:
 
 ```text
-http://localhost:8000/health
+http://localhost:8010/health
 ```
 
-## 3. Chay Backend Local Bang Model Tren Hugging Face
+Neu model URL dung, ket qua se co:
 
-Neu muon backend tai model tu Hugging Face, set env truoc khi chay:
-
-```powershell
-$env:GATE_MODEL_URL="https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato_leaf_gate.onnx"
-$env:GATE_MODEL_DATA_URL="https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato_leaf_gate.onnx.data"
-$env:DETECT_MODEL_URL="https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/model_detect_plant_leaf.onnx"
-$env:DISEASE_MODEL_URL="https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato.onnx"
-$env:DISEASE_MODEL_DATA_URL="https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato.onnx.data"
+```json
+{
+  "status": "ok"
+}
 ```
 
-Sau do chay:
+Lan dau tien co the lau vi backend tai model tu Hugging Face ve cache.
 
-```powershell
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
+## 3. Chay Frontend React Local
 
-Lan dau tien goi `/health` hoac `/predict`, backend se tai model ve cache.
-
-## 4. Chay Frontend React Local
-
-Mo terminal khac tai thu muc goc project:
+Mo PowerShell khac:
 
 ```powershell
 cd E:\NhanDangBenhLaCaChua\frontend
@@ -103,41 +100,50 @@ Cai package:
 npm install
 ```
 
-Tro frontend ve backend local:
+Tao file `.env` cho frontend:
 
 ```powershell
-$env:VITE_BACKEND_URL="http://localhost:8000"
+Copy-Item .env.example .env
 ```
 
-Chay React:
+Noi dung mac dinh:
+
+```ini
+VITE_BACKEND_URL=http://localhost:8010
+```
+
+Chay frontend:
 
 ```powershell
 npm run dev
 ```
 
-Mo trinh duyet theo URL Vite hien ra, thuong la:
+Mo trinh duyet:
 
 ```text
 http://localhost:5173
 ```
 
-## 5. Test API Bang Command Line
+Upload anh va bam `Predict`.
+
+## 4. Test API Bang Command Line
 
 Khi backend dang chay:
 
 ```powershell
-python predict_tomato_pipeline.py --image path\to\image.jpg --backend-url http://localhost:8000
+cd E:\NhanDangBenhLaCaChua
+python predict_tomato_pipeline.py --image path\to\image.jpg --backend-url http://localhost:8010
 ```
 
-Neu muon in them probability:
+Neu muon xem probability:
 
 ```powershell
-python predict_tomato_pipeline.py --image path\to\image.jpg --backend-url http://localhost:8000 --include-probabilities
+python predict_tomato_pipeline.py --image path\to\image.jpg --backend-url http://localhost:8010 --include-probabilities
 ```
 
-## 6. Deploy Len Render
+## 5. Deploy Len Render
 
-Project da co file:
+Project da co:
 
 ```text
 render.yaml
@@ -149,72 +155,44 @@ Len Render:
 New + -> Blueprint
 ```
 
-Chon GitHub repo cua project. Render se tao 2 service:
+Chon GitHub repo. Render se tao:
 
 ```text
 tomato-onnx-backend
 tomato-onnx-frontend
 ```
 
-## 7. Dien Environment Variables Tren Render
-
-Trong service `tomato-onnx-backend`, dien du 5 bien:
-
-```ini
-GATE_MODEL_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato_leaf_gate.onnx
-GATE_MODEL_DATA_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato_leaf_gate.onnx.data
-DETECT_MODEL_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/model_detect_plant_leaf.onnx
-DISEASE_MODEL_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato.onnx
-DISEASE_MODEL_DATA_URL=https://huggingface.co/nonametd/disease_leaf_tomato/resolve/main/resnet50_tomato.onnx.data
-```
-
-Frontend se tu nhan bien:
+Trong service `tomato-onnx-backend`, dien 5 env vars:
 
 ```text
-VITE_BACKEND_URL
+GATE_MODEL_URL
+GATE_MODEL_DATA_URL
+DETECT_MODEL_URL
+DISEASE_MODEL_URL
+DISEASE_MODEL_DATA_URL
 ```
 
-tu URL public cua backend thong qua `render.yaml`.
+Frontend se tu lay `VITE_BACKEND_URL` tu backend service theo `render.yaml`.
 
-## 8. Kiem Tra Sau Khi Deploy
+## 6. Cac Thu Khong Can Commit
 
-Kiem tra backend:
+Khong commit cac thu sau:
 
 ```text
-https://tomato-onnx-backend.onrender.com/health
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
+*.onnx
+*.onnx.data
+*.pth
+*.pt
+__pycache__/
 ```
 
-Neu thanh cong se thay:
+Neu da lo add model vao git, go khoi index nhung giu file local:
 
-```json
-{
-  "status": "ok",
-  "models": {
-    "gate": true,
-    "gate_data": true,
-    "detector": true,
-    "disease": true,
-    "disease_data": true
-  }
-}
+```powershell
+git rm --cached -r model_classify_leaf_domain model_classify_disease_tomato model_detect_leaf_tomato
 ```
 
-Sau do mo frontend:
-
-```text
-https://tomato-onnx-frontend.onrender.com
-```
-
-Upload anh va bam `Predict`.
-
-## 9. Loi Thuong Gap
-
-Neu backend bao thieu model, kiem tra lai 5 URL Hugging Face trong Render.
-
-Neu URL dang co `blob/main`, doi thanh `resolve/main`.
-
-Neu request dau tien lau, do backend dang tai model tu Hugging Face. Cho mot luc roi refresh `/health`.
-
-Neu frontend goi API bi loi, kiem tra `VITE_BACKEND_URL` da tro dung backend Render chua.
-
-Neu push GitHub loi LFS, model lon nen de tren Hugging Face, khong push len GitHub.
+Sau do commit lai.

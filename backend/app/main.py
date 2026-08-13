@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import traceback
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -49,11 +50,15 @@ async def predict(
     except UnidentifiedImageError as exc:
         raise HTTPException(status_code=400, detail="Uploaded file is not a valid image.") from exc
 
-    return get_pipeline().predict(
-        image=image,
-        gate_threshold=gate_threshold,
-        detect_conf=detect_conf,
-        detect_iou=detect_iou,
-        max_detections=max_detections,
-        include_probabilities=include_probabilities,
-    )
+    try:
+        return get_pipeline().predict(
+            image=image,
+            gate_threshold=gate_threshold,
+            detect_conf=detect_conf,
+            detect_iou=detect_iou,
+            max_detections=max_detections,
+            include_probabilities=include_probabilities,
+        )
+    except Exception as exc:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Prediction failed: {exc}") from exc

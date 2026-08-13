@@ -18,7 +18,6 @@ from .config import (
     IMAGE_SIZE,
     MEAN,
     STD,
-    YOLO_SIZE,
 )
 
 
@@ -43,7 +42,7 @@ def center_crop_resize(image: Image.Image, img_size: int = IMAGE_SIZE) -> np.nda
     return np.transpose(arr, (2, 0, 1))[None, ...].astype(np.float32)
 
 
-def letterbox(image: Image.Image, size: int = YOLO_SIZE) -> tuple[np.ndarray, float, tuple[float, float]]:
+def letterbox(image: Image.Image, size: int) -> tuple[np.ndarray, float, tuple[float, float]]:
     rgb = image.convert("RGB")
     arr = np.asarray(rgb)
     height, width = arr.shape[:2]
@@ -87,12 +86,16 @@ class OnnxClassifier:
 @dataclass
 class YoloOnnxDetector:
     model_path: Path
-    input_size: int = YOLO_SIZE
+    input_size: int | None = None
 
     def __post_init__(self) -> None:
         self.session = ort.InferenceSession(str(self.model_path), providers=["CPUExecutionProvider"])
-        self.input_name = self.session.get_inputs()[0].name
+        model_input = self.session.get_inputs()[0]
+        self.input_name = model_input.name
         self.output_name = self.session.get_outputs()[0].name
+        if self.input_size is None:
+            height, width = model_input.shape[2], model_input.shape[3]
+            self.input_size = int(height if isinstance(height, int) else width)
 
     def detect(
         self,
@@ -101,7 +104,7 @@ class YoloOnnxDetector:
         iou: float = 0.45,
         max_detections: int = 3,
     ) -> list[dict[str, Any]]:
-        tensor, scale, (pad_x, pad_y) = letterbox(image, self.input_size)
+        tensor, scale, (pad_x, pad_y) = letterbox(image, int(self.input_size))
         raw = self.session.run([self.output_name], {self.input_name: tensor})[0]
         preds = np.squeeze(raw)
         if preds.ndim != 2:

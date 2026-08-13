@@ -3,6 +3,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+
+load_dotenv()
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODEL_CACHE_DIR = Path(os.environ.get("MODEL_CACHE_DIR", "/tmp/tomato-onnx-models"))
@@ -40,6 +44,5 @@ DISEASE_CLASS_NAMES = [
 ]
 
 IMAGE_SIZE = 224
-YOLO_SIZE = 640
 MEAN = [0.485, 0.456, 0.406]
 STD = [0.229, 0.224, 0.225]

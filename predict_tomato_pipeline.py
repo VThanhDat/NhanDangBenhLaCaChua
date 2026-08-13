@@ -11,7 +11,7 @@ import requests
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Call the ONNX tomato backend API.")
     parser.add_argument("--image", type=Path, required=True)
-    parser.add_argument("--backend-url", default=os.environ.get("BACKEND_URL", "http://localhost:8000"))
+    parser.add_argument("--backend-url", default=os.environ.get("BACKEND_URL", "http://localhost:8010"))
     parser.add_argument("--gate-threshold", type=float, default=0.60)
     parser.add_argument("--detect-conf", type=float, default=0.25)
     parser.add_argument("--detect-iou", type=float, default=0.45)

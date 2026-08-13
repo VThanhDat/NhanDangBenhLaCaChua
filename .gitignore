@@ -5,3 +5,8 @@ pipeline_outputs/
 .streamlit/
 node_modules/
 dist/
+*.onnx
+*.onnx.data
+*.pth
+*.pt
+.env
